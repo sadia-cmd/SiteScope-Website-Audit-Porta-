@@ -1,0 +1,172 @@
+/* ═══════════════════════════════════════════════════════════════
+   SiteScope v4 — Landing Page Logic
+   ═══════════════════════════════════════════════════════════════ */
+
+// ── Mobile Nav Toggle ──
+const hamburger = document.getElementById('mktHamburger');
+const navLinks = document.getElementById('mktNavLinks');
+if (hamburger && navLinks) {
+  hamburger.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+  // Close nav when a link is clicked
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => navLinks.classList.remove('open'));
+  });
+}
+
+// ── Check if already logged in → show marketing page ──
+// (If logged in, user sees marketing page + can use nav to go to dashboard)
+// If user navigates to auth page directly, show auth panel
+(async () => {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (res.ok) {
+      // Logged in — show marketing page (user can navigate to dashboard via nav)
+      return;
+    }
+  } catch {}
+  // Not logged in — show marketing page by default
+  // Auth panel is hidden, accessible via specific flow if needed
+})();
+
+// ── CTA Handler: check auth, then route ──
+async function goToDashboard(e) {
+  if (e) e.preventDefault();
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (res.ok) {
+      window.location.href = '/dashboard.html';
+      return;
+    }
+  } catch {}
+  // Not logged in — show auth panel
+  showForm('login');
+}
+
+// ── Auth Form Logic ──
+function showForm(name) {
+  document.getElementById('marketingPage').style.display = 'none';
+  document.getElementById('authPage').style.display = 'block';
+  document.getElementById('loginForm').style.display = name === 'login' ? 'block' : 'none';
+  document.getElementById('signupForm').style.display = name === 'signup' ? 'block' : 'none';
+  document.getElementById('forgotForm').style.display = name === 'forgot' ? 'block' : 'none';
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 5000);
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (loading) btn.classList.add('loading');
+  else btn.classList.remove('loading');
+  btn.disabled = loading;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  setLoading('loginBtn', true);
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+      credentials: 'same-origin'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    showError('loginError', err.message);
+  } finally {
+    setLoading('loginBtn', false);
+  }
+}
+
+async function handleSignup(e) {
+  e.preventDefault();
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  const password = document.getElementById('signupPassword').value;
+  setLoading('signupBtn', true);
+
+  try {
+    const res = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+      credentials: 'same-origin'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    showError('signupError', err.message);
+  } finally {
+    setLoading('signupBtn', false);
+  }
+}
+
+async function handleForgot(e) {
+  e.preventDefault();
+  const email = document.getElementById('forgotEmail').value;
+  const btn = e.target.querySelector('button');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    const el = document.getElementById('forgotSuccess');
+    if (data.resetUrl) {
+      el.innerHTML = '✅ Reset link generated!<br><a href="' + data.resetUrl + '" style="color:#00d4aa;word-break:break-all;display:block;margin-top:8px;font-weight:600">' + data.resetUrl + '</a>';
+      el.classList.add('visible');
+    } else {
+      el.textContent = data.message || 'If an account exists, a reset link has been sent.';
+      el.classList.add('visible');
+    }
+  } catch (err) {
+    showError('loginError', 'Something went wrong. Try again.');
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+// ── Smooth Scroll for Anchor Links ──
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+  anchor.addEventListener('click', function(e) {
+    const href = this.getAttribute('href');
+    if (href === '#') return;
+    const target = document.querySelector(href);
+    if (target) {
+      e.preventDefault();
+      const offset = 80; // nav height
+      const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  });
+});
+
+// ── Nav Scroll Effect ──
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('.mkt-nav');
+  if (nav) {
+    if (window.scrollY > 20) {
+      nav.style.background = 'rgba(2, 6, 23, 0.95)';
+    } else {
+      nav.style.background = 'rgba(2, 6, 23, 0.9)';
+    }
+  }
+});

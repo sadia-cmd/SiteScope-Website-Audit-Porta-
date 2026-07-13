@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiteScope — Dashboard</title>
+  <meta name="description" content="SiteScope Website Audit Dashboard">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+  <link rel="stylesheet" href="css/dashboard.css?v=4.0">
+</head>
+<body>
+  <!-- Top Nav -->
+  <nav class="topnav">
+    <div class="topnav-inner">
+      <div class="nav-left">
+        <a href="/dashboard.html" class="nav-brand">
+          <span class="nav-brand-icon">🔎</span>
+          <span class="nav-brand-text">SiteScope</span>
+        </a>
+        <a href="/index.html" class="nav-link" data-i18n-db="nav.home">Home</a>
+        <a href="/dashboard.html" class="nav-link active" data-nav="audit" data-i18n-db="nav.newAudit">New Audit</a>
+        <a href="/history.html" class="nav-link" data-nav="history" data-i18n-db="nav.history">History</a>
+      </div>
+      <div class="nav-right">
+        <span class="nav-user" id="navUser"></span>
+        <button class="btn-logout" onclick="handleLogout()" data-i18n-db="nav.signOut">Sign Out</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- Audit Input Section -->
+    <section class="audit-input-section" id="auditInputSection">
+      <div class="audit-hero">
+        <h1 data-i18n-db="auditInput.title">Audit a website</h1>
+        <p data-i18n-db="auditInput.subtitle">Enter a URL for a comprehensive analysis — SEO, Performance, Security, Accessibility & Marketing Readiness</p>
+        <form class="audit-form" id="auditForm">
+          <div class="audit-input-group">
+            <span class="input-prefix">https://</span>
+            <input type="text" id="urlInput" placeholder="example.com" autocomplete="url" spellcheck="false" required>
+            <button type="submit" class="btn-audit" id="auditBtn">
+              <span class="btn-label" data-i18n-db="auditInput.analyze">Analyze</span>
+              <span class="btn-spinner"></span>
+            </button>
+          </div>
+        </form>
+        <div class="audit-error" id="auditError"></div>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <section class="loading-section" id="loadingSection" style="display:none">
+      <div class="loading-content">
+        <div class="loading-spinner"></div>
+        <h2 data-i18n-db="loading.title">Analyzing website...</h2>
+        <div class="loading-steps" id="loadingSteps">
+          <div class="step" data-step="fetch" data-i18n-db="loading.fetch">Fetching page content</div>
+          <div class="step" data-step="seo" data-i18n-db="loading.seo">Analyzing SEO signals</div>
+          <div class="step" data-step="speed" data-i18n-db="loading.speed">Measuring performance</div>
+          <div class="step" data-step="security" data-i18n-db="loading.security">Scanning security headers</div>
+          <div class="step" data-step="accessibility" data-i18n-db="loading.accessibility">Testing accessibility</div>
+          <div class="step" data-step="marketing" data-i18n-db="loading.marketing">Evaluating marketing readiness</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section class="results-section" id="resultsSection" style="display:none">
+      <div class="results-header">
+        <button class="btn-new-audit" onclick="resetToInput()" data-i18n-db="resultsHeader.newAudit">← New Audit</button>
+        <div class="results-header-right">
+          <button class="btn-preview-pdf" onclick="openPdfPreview()" data-i18n-db="resultsHeader.previewPdf">👁 Preview PDF</button>
+          <button class="btn-download-pdf" onclick="downloadPDF()" data-i18n-db="resultsHeader.downloadPdf">⬇ Download PDF</button>
+        </div>
+      </div>
+
+      <!-- Score Cards -->
+      <div class="score-row" id="scoreRow">
+        <div class="score-card overall">
+          <div class="score-ring">
+            <svg viewBox="0 0 120 120"><circle class="score-bg" cx="60" cy="60" r="50"/><circle class="score-fill" cx="60" cy="60" r="50" id="overallCircle"/></svg>
+            <div class="score-num" id="overallNum">0</div>
+          </div>
+          <div class="score-label" data-i18n-db="scores.overall">Overall</div>
+        </div>
+        <div class="score-card" data-mod="seo">
+          <div class="score-ring small"><svg viewBox="0 0 120 120"><circle class="score-bg" cx="60" cy="60" r="50"/><circle class="score-fill" cx="60" cy="60" r="50" id="seoCircle"/></svg><div class="score-num" id="seoNum">0</div></div>
+          <div class="score-label">SEO</div>
+        </div>
+        <div class="score-card" data-mod="speed">
+          <div class="score-ring small"><svg viewBox="0 0 120 120"><circle class="score-bg" cx="60" cy="60" r="50"/><circle class="score-fill" cx="60" cy="60" r="50" id="speedCircle"/></svg><div class="score-num" id="speedNum">0</div></div>
+          <div class="score-label" data-i18n-db="scores.performance">Performance</div>
+        </div>
+        <div class="score-card" data-mod="security">
+          <div class="score-ring small"><svg viewBox="0 0 120 120"><circle class="score-bg" cx="60" cy="60" r="50"/><circle class="score-fill" cx="60" cy="60" r="50" id="securityCircle"/></svg><div class="score-num" id="securityNum">0</div></div>
+          <div class="score-label" data-i18n-db="scores.security">Security</div>
+        </div>
+        <div class="score-card" data-mod="accessibility">
+          <div class="score-ring small"><svg viewBox="0 0 120 120"><circle class="score-bg" cx="60" cy="60" r="50"/><circle class="score-fill" cx="60" cy="60" r="50" id="accessibilityCircle"/></svg><div class="score-num" id="accessibilityNum">0</div></div>
+          <div class="score-label" data-i18n-db="scores.accessibility">Accessibility</div>
+        </div>
+        <div class="score-card" data-mod="marketing">
+          <div class="score-ring small"><svg viewBox="0 0 120 120"><circle class="score-bg" cx="60" cy="60" r="50"/><circle class="score-fill" cx="60" cy="60" r="50" id="marketingCircle"/></svg><div class="score-num" id="marketingNum">0</div></div>
+          <div class="score-label" data-i18n-db="scores.marketing">Marketing</div>
+        </div>
+      </div>
+
+      <!-- Info Bar -->
+      <div class="info-bar" id="infoBar">
+        <span class="info-url" id="infoUrl"></span>
+        <span class="info-meta" id="infoMeta"></span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="overview" data-i18n-db="tabs.overview">Overview</button>
+        <button class="tab" data-tab="seo">SEO <span class="tab-badge" id="seoBadge"></span></button>
+        <button class="tab" data-tab="speed">Performance <span class="tab-badge" id="speedBadge"></span></button>
+        <button class="tab" data-tab="security">Security <span class="tab-badge" id="securityBadge"></span></button>
+        <button class="tab" data-tab="accessibility">Accessibility <span class="tab-badge" id="accessibilityBadge"></span></button>
+        <button class="tab" data-tab="marketing">Marketing <span class="tab-badge" id="marketingBadge"></span></button>
+        <button class="tab" data-tab="report" data-i18n-db="tabs.report">Report</button>
+      </div>
+
+      <!-- Tab Panels -->
+      <div class="tab-content">
+        <div class="tab-panel active" data-panel="overview" id="overviewPanel"></div>
+        <div class="tab-panel" data-panel="seo" id="seoPanel"></div>
+        <div class="tab-panel" data-panel="speed" id="speedPanel"></div>
+        <div class="tab-panel" data-panel="security" id="securityPanel"></div>
+        <div class="tab-panel" data-panel="accessibility" id="accessibilityPanel"></div>
+        <div class="tab-panel" data-panel="marketing" id="marketingPanel"></div>
+        <div class="tab-panel" data-panel="report" id="reportPanel"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PDF Preview Modal -->
+  <div class="pdf-modal-overlay" id="pdfModal">
+    <div class="pdf-modal">
+      <div class="pdf-modal-header">
+        <h3 data-i18n-db="pdf.siteScopeReport">📊 Report Preview</h3>
+        <div class="pdf-modal-actions">
+          <button class="btn-modal-close" onclick="closePdfPreview()" data-i18n-db="pdf.close">Close</button>
+          <button class="btn-modal-download" onclick="downloadPDF()" data-i18n-db="resultsHeader.downloadPdf">⬇ Download PDF</button>
+        </div>
+      </div>
+      <div class="pdf-preview-content" id="pdfPreviewContent"></div>
+    </div>
+  </div>
+
+  <!-- Error Toast -->
+  <div class="toast" id="toast" style="display:none"></div>
+
+  <script src="/js/i18n.js?v=2.0"></script>
+  <script src="js/dashboard.js?v=5.0"></script>
+</body>
+</html>

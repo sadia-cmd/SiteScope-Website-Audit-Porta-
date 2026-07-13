@@ -1,0 +1,418 @@
+/* SiteScope v3 — Dashboard Logic */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+let currentResults = null;
+let currentAuditId = null;
+
+// ── Auth ──
+(async () => {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (!res.ok) { window.location.href = '/'; return; }
+    const data = await res.json();
+    $('#navUser').textContent = data.user.name || data.user.email;
+    const params = new URLSearchParams(window.location.search);
+    const auditId = params.get('audit');
+    if (auditId) loadSavedAudit(auditId);
+  } catch { window.location.href = '/'; }
+})();
+
+async function loadSavedAudit(id) {
+  try {
+    const res = await fetch(`/api/history/${id}`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    currentResults = data.audit.results;
+    currentAuditId = data.audit.id;
+    renderResults(currentResults);
+  } catch { window.location.href = '/history.html'; }
+}
+
+async function handleLogout() {
+  await fetch('/api/auth/logout', { method: 'POST' });
+  window.location.href = '/';
+}
+
+// ── Audit ──
+$('#auditForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const raw = $('#urlInput').value.trim();
+  if (!raw) return;
+  await runAudit(raw);
+});
+
+async function runAudit(url) {
+  const btn = $('#auditBtn');
+  btn.classList.add('loading'); btn.disabled = true;
+  hideAuditError();
+  $('#auditInputSection').style.display = 'none';
+  $('#resultsSection').style.display = 'none';
+  $('#loadingSection').style.display = 'block';
+
+  const steps = ['fetch','seo','speed','security','accessibility'];
+  steps.forEach(s => $(`[data-step="${s}"]`).classList.remove('active','done'));
+  let idx = 0;
+  const timer = setInterval(() => {
+    if (idx > 0) { $(`[data-step="${steps[idx-1]}"]`).classList.remove('active'); $(`[data-step="${steps[idx-1]}"]`).classList.add('done'); }
+    if (idx < steps.length) { $(`[data-step="${steps[idx]}"]`).classList.add('active'); idx++; }
+  }, 500);
+
+  try {
+    const res = await fetch('/api/audit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+      credentials: 'same-origin'
+    });
+    clearInterval(timer);
+    if (!res.ok) { const err = await res.json(); throw new Error(err.error || 'Audit failed'); }
+    const data = await res.json();
+    currentResults = data;
+    steps.forEach(s => { $(`[data-step="${s}"]`).classList.remove('active'); $(`[data-step="${s}"]`).classList.add('done'); });
+    await new Promise(r => setTimeout(r, 400));
+    renderResults(data);
+  } catch (err) {
+    clearInterval(timer);
+    $('#loadingSection').style.display = 'none';
+    $('#auditInputSection').style.display = 'block';
+    showAuditError(err.message);
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+// ── Render Results ──
+function renderResults(data) {
+  $('#loadingSection').style.display = 'none';
+  $('#resultsSection').style.display = 'block';
+
+  animateScore('overall', data.overallScore);
+  animateScore('seo', data.modules.seo.score);
+  animateScore('speed', data.modules.speed.score);
+  animateScore('security', data.modules.security.score);
+  animateScore('accessibility', data.modules.accessibility.score);
+
+  $('#infoUrl').textContent = data.url;
+  $('#infoMeta').textContent = `Status: ${data.statusCode} · ${data.responseTime}ms · ${new Date(data.timestamp).toLocaleString()}`;
+
+  ['seo','speed','security','accessibility'].forEach(k => {
+    const badge = $(`#${k}Badge`);
+    const count = data.modules[k].issues.length;
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'inline' : 'none';
+  });
+
+  renderOverview(data);
+  renderModulePanel('seo', data.modules.seo, '🔍', 'SEO Audit');
+  renderModulePanel('speed', data.modules.speed, '⚡', 'Performance');
+  renderModulePanel('security', data.modules.security, '🛡️', 'Security');
+  renderModulePanel('accessibility', data.modules.accessibility, '♿', 'Accessibility');
+  renderReport(data);
+  switchTab('overview');
+}
+
+function animateScore(id, target) {
+  const circle = $(`#${id}Circle`);
+  const num = $(`#${id}Num`);
+  const ring = circle.closest('.score-ring');
+  ring.querySelectorAll('.score-fill').forEach(el => el.classList.remove('green','yellow','red'));
+  const fillEl = ring.querySelector('.score-fill');
+  if (target >= 80) fillEl.classList.add('green');
+  else if (target >= 50) fillEl.classList.add('yellow');
+  else fillEl.classList.add('red');
+
+  let cur = 0;
+  const start = performance.now();
+  const animate = (now) => {
+    const p = Math.min((now - start) / 1200, 1);
+    const eased = 1 - Math.pow(1 - p, 3);
+    cur = Math.round(eased * target);
+    num.textContent = cur;
+    if (p < 1) requestAnimationFrame(animate);
+  };
+  requestAnimationFrame(animate);
+  setTimeout(() => { circle.style.strokeDashoffset = 314 - (314 * target / 100); }, 100);
+}
+
+// ── Overview ──
+function renderOverview(data) {
+  const mods = [
+    { key:'seo', icon:'🔍', label:'SEO' },
+    { key:'speed', icon:'⚡', label:'Performance' },
+    { key:'security', icon:'🛡️', label:'Security' },
+    { key:'accessibility', icon:'♿', label:'Accessibility' }
+  ];
+  let html = '<div class="overview-grid">';
+  mods.forEach(m => {
+    const s = data.modules[m.key].score;
+    const c = s >= 80 ? 'var(--green)' : s >= 50 ? 'var(--yellow)' : 'var(--red)';
+    html += `<div class="summary-card" onclick="switchTab('${m.key}')"><div class="summary-icon">${m.icon}</div><div class="summary-title">${m.label}</div><div class="summary-score" style="color:${c}">${s}</div><div class="summary-count">${data.modules[m.key].issues.length} issue(s)</div></div>`;
+  });
+  html += '</div>';
+
+  if (data.suggestions.length) {
+    html += '<div class="suggestions"><h3>💡 Improvement Suggestions</h3>';
+    data.suggestions.forEach(s => {
+      html += `<div class="suggestion-card"><div class="suggestion-header"><span class="suggestion-priority p-${s.priority}">${s.priority}</span><span class="suggestion-title">${escHtml(s.title)}</span></div><ul class="suggestion-items">${s.items.map(i=>`<li>${escHtml(i)}</li>`).join('')}</ul></div>`;
+    });
+    html += '</div>';
+  }
+  $('#overviewPanel').innerHTML = html;
+}
+
+// ── Module Panel ──
+function renderModulePanel(key, result, icon, label) {
+  const panel = $(`#${key}Panel`);
+  const color = result.score >= 80 ? 'var(--green)' : result.score >= 50 ? 'var(--yellow)' : 'var(--red)';
+  const grade = result.score >= 80 ? 'Good' : result.score >= 50 ? 'Needs Work' : 'Critical';
+  let html = `<div class="module-header"><h2>${icon} ${label}</h2><span class="module-badge" style="background:${color}18;color:${color}">${result.score}/100 — ${grade}</span></div>`;
+
+  // Meta grid with smart formatting
+  if (result.meta) {
+    html += '<div class="meta-grid">';
+    Object.entries(result.meta).forEach(([k, v]) => {
+      if (v === null || v === undefined || typeof v === 'object') return;
+      const label = formatMetaLabel(k);
+      const { html: valHtml, cls } = formatMetaValue(k, v);
+      html += `<div class="meta-item"><div class="meta-label">${label}</div><div class="meta-value ${cls}">${valHtml}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Issues
+  if (result.issues.length) {
+    html += `<div class="section-title">Issues <span class="count">${result.issues.length}</span></div><div class="issues-grid">`;
+    result.issues.forEach(i => {
+      html += `<div class="issue-card"><div class="issue-header"><span class="severity sev-${i.severity}">${i.severity}</span><span class="issue-rule">${escHtml(i.rule)}</span></div><div class="issue-detail">${escHtml(i.detail)}</div><div class="issue-impact">Impact: ${escHtml(i.impact)}</div></div>`;
+    });
+    html += '</div>';
+  }
+
+  // Passed
+  if (result.passed.length) {
+    html += `<div class="section-title">Passed <span class="count">${result.passed.length}</span></div><div class="passed-list">`;
+    result.passed.forEach(p => {
+      html += `<div class="passed-item"><span class="passed-check">✓</span><span class="passed-rule">${escHtml(p.rule)}</span><span class="passed-detail">— ${escHtml(p.detail)}</span></div>`;
+    });
+    html += '</div>';
+  }
+  panel.innerHTML = html;
+}
+
+// ── Meta Formatting ──
+function formatMetaLabel(key) {
+  const labels = {
+    title: 'Title', metaDesc: 'Meta Description', canonical: 'Canonical URL',
+    lang: 'Language', headingsCount: 'Headings', imagesTotal: 'Images',
+    imagesMissingAlt: 'Images Missing Alt', internalLinks: 'Internal Links',
+    externalLinks: 'External Links', wordCount: 'Word Count', schemaBlocks: 'Schema Blocks',
+    responseTime: 'Response Time', pageSizeKB: 'Page Size', compression: 'Compression',
+    totalResources: 'Total Resources', cssCount: 'CSS Files', jsCount: 'JS Files',
+    imagesCount: 'Image Count', puppeteerMetrics: 'Browser Metrics',
+    https: 'HTTPS', hsts: 'HSTS', csp: 'Content Security Policy',
+    xFrameOptions: 'X-Frame-Options', xContentTypeOptions: 'X-Content-Type-Options',
+    referrerPolicy: 'Referrer-Policy', permissionsPolicy: 'Permissions-Policy',
+    xssProtection: 'XSS Protection', cookieSecure: 'Cookie Secure',
+    cookieHttpOnly: 'Cookie HttpOnly', cookieSameSite: 'Cookie SameSite',
+    mixedContent: 'Mixed Content', serverHeader: 'Server Header',
+    hasLangAttr: 'Language Attribute', hasTitle: 'Has Title',
+    hasSkipNav: 'Skip Navigation', landmarksCount: 'Landmarks',
+    headingHierarchy: 'Heading Hierarchy', formLabels: 'Form Labels',
+    ariaRoles: 'ARIA Roles', iframeTitles: 'Iframe Titles',
+    tableHeaders: 'Table Headers', autoplayMedia: 'Autoplay Media'
+  };
+  return labels[key] || key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
+}
+
+function formatMetaValue(key, value) {
+  // URL values
+  if (typeof value === 'string' && (value.startsWith('http://') || value.startsWith('https://'))) {
+    return { html: `<a href="${escAttr(value)}" target="_blank" rel="noopener">${escHtml(value)}</a>`, cls: 'url-value' };
+  }
+  // Short text values
+  if (typeof value === 'string' && value.length <= 10) {
+    return { html: escHtml(value), cls: 'short-value' };
+  }
+  // Numbers
+  if (typeof value === 'number' || (typeof value === 'string' && /^\d+$/.test(value))) {
+    return { html: escHtml(String(value)), cls: 'number-value' };
+  }
+  // Null / empty
+  if (value === null || value === undefined || value === '') {
+    return { html: '<em>Not set</em>', cls: 'null-value' };
+  }
+  // Long strings (like title, description)
+  if (typeof value === 'string' && value.length > 60) {
+    return { html: escHtml(value), cls: 'url-value' };
+  }
+  // Default
+  return { html: escHtml(String(value)), cls: '' };
+}
+
+// ── Report Tab ──
+function renderReport(data) {
+  const getGrade = s => s>=90?{g:'A',c:'var(--green)'}:s>=80?{g:'B',c:'var(--cyan)'}:s>=70?{g:'C',c:'var(--yellow)'}:s>=50?{g:'D',c:'#f97316'}:{g:'F',c:'var(--red)'};
+  const og = getGrade(data.overallScore);
+  let h = `<div class="report-box"><h3>📊 Audit Report</h3><div class="report-body">`;
+  h += `<div style="font-size:24px;font-weight:800;color:${og.c};margin-bottom:10px">Overall: ${data.overallScore}/100 (Grade ${og.g})</div>`;
+  h += `<p><strong>URL:</strong> ${escHtml(data.url)}</p><p><strong>Date:</strong> ${new Date(data.timestamp).toLocaleString()}</p><p><strong>Response:</strong> ${data.responseTime}ms · <strong>Status:</strong> ${data.statusCode}</p>`;
+  h += '<h4>Module Scores</h4><table><tr><th>Module</th><th>Score</th><th>Grade</th><th>Issues</th></tr>';
+  const names = {seo:'SEO',speed:'Performance',security:'Security',accessibility:'Accessibility'};
+  ['seo','speed','security','accessibility'].forEach(k => {
+    const m = data.modules[k]; const g = getGrade(m.score);
+    h += `<tr><td>${names[k]}</td><td>${m.score}/100</td><td style="color:${g.c};font-weight:700">${g.g}</td><td>${m.issues.length}</td></tr>`;
+  });
+  h += '</table>';
+
+  if (data.allIssues.length) {
+    h += `<h4>All Issues (${data.allIssues.length})</h4><table><tr><th>Severity</th><th>Module</th><th>Rule</th><th>Detail</th></tr>`;
+    data.allIssues.forEach(i => {
+      const c = i.severity==='critical'?'var(--red)':i.severity==='warning'?'var(--yellow)':'var(--blue)';
+      h += `<tr><td style="color:${c};font-weight:600">${i.severity.toUpperCase()}</td><td>${i.module}</td><td>${escHtml(i.rule)}</td><td>${escHtml(i.detail)}</td></tr>`;
+    });
+    h += '</table>';
+  }
+
+  if (data.suggestions.length) {
+    h += '<h4>Suggestions</h4>';
+    data.suggestions.forEach(s => {
+      h += `<p style="font-weight:600;margin:8px 0 4px">[${s.priority.toUpperCase()}] ${escHtml(s.title)}</p><ul style="padding-left:18px">`;
+      s.items.forEach(i => { h += `<li style="font-size:12px;color:var(--text-secondary);margin:2px 0">${escHtml(i)}</li>`; });
+      h += '</ul>';
+    });
+  }
+  h += '</div></div>';
+  $('#reportPanel').innerHTML = h;
+}
+
+// ── PDF Preview ──
+function openPdfPreview() {
+  if (!currentResults) return;
+  const data = currentResults;
+  const getGrade = s => s>=90?{g:'A',c:'#22c55e'}:s>=80?{g:'B',c:'#14b8a6'}:s>=70?{g:'C',c:'#eab308'}:s>=50?{g:'D',c:'#f97316'}:{g:'F',c:'#ef4444'};
+
+  let html = '';
+  // Header
+  html += `<div class="pdf-header"><h1>SiteScope Audit Report</h1><p>${escHtml(data.url)} · ${new Date(data.timestamp).toLocaleString()}</p></div>`;
+
+  // Overall Score
+  const og = getGrade(data.overallScore);
+  html += `<div class="pdf-section"><div class="pdf-score" style="color:${og.c}">Overall: ${data.overallScore}/100 (Grade ${og.g})</div></div>`;
+
+  // Module Scores
+  const names = {seo:'SEO',speed:'Performance',security:'Security',accessibility:'Accessibility'};
+  html += '<div class="pdf-section"><h2>Module Scores</h2><table><tr><th>Module</th><th>Score</th><th>Grade</th><th>Issues</th></tr>';
+  ['seo','speed','security','accessibility'].forEach(k => {
+    const m = data.modules[k]; const g = getGrade(m.score);
+    html += `<tr><td>${names[k]}</td><td>${m.score}/100</td><td style="color:${g.c};font-weight:700">${g.g}</td><td>${m.issues.length}</td></tr>`;
+  });
+  html += '</table></div>';
+
+  // Executive Summary
+  const totalIssues = data.allIssues.length;
+  const critical = data.allIssues.filter(i => i.severity === 'critical').length;
+  const warnings = data.allIssues.filter(i => i.severity === 'warning').length;
+  const passed = Object.values(data.modules).reduce((sum, m) => sum + m.passed.length, 0);
+  html += '<div class="pdf-section"><h2>Executive Summary</h2><ul style="padding-left:18px;font-size:12px;color:#475569">';
+  html += `<li>Total issues: ${totalIssues} (${critical} critical, ${warnings} warnings)</li>`;
+  html += `<li>Checks passed: ${passed}</li>`;
+  html += `<li>Response time: ${data.responseTime}ms · HTTP ${data.statusCode}</li>`;
+  html += '</ul></div>';
+
+  // Detailed Findings
+  const grouped = {};
+  data.allIssues.forEach(i => {
+    if (!grouped[i.module]) grouped[i.module] = [];
+    grouped[i.module].push(i);
+  });
+  html += '<div class="pdf-section"><h2>Detailed Findings</h2>';
+  for (const [mod, issues] of Object.entries(grouped)) {
+    html += `<h3>${escHtml(mod)}</h3>`;
+    issues.forEach(i => {
+      const cls = i.severity === 'critical' ? 'sev-critical' : 'sev-warning';
+      html += `<div class="pdf-issue ${cls}"><div class="pdf-issue-rule">[${i.severity.toUpperCase()}] ${escHtml(i.rule)}</div><div class="pdf-issue-detail">${escHtml(i.detail)}</div></div>`;
+    });
+  }
+  html += '</div>';
+
+  // Suggestions
+  if (data.suggestions.length) {
+    html += '<div class="pdf-section"><h2>Improvement Suggestions</h2>';
+    data.suggestions.forEach(s => {
+      html += `<div class="pdf-suggestion"><strong>[${s.priority.toUpperCase()}] ${escHtml(s.title)}</strong><ul>`;
+      s.items.forEach(i => { html += `<li>${escHtml(i)}</li>`; });
+      html += '</ul></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="pdf-footer">Generated by SiteScope — Website Audit Platform</div>';
+
+  $('#pdfPreviewContent').innerHTML = html;
+  $('#pdfModal').classList.add('visible');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePdfPreview() {
+  $('#pdfModal').classList.remove('visible');
+  document.body.style.overflow = '';
+}
+
+// Close on overlay click
+document.addEventListener('click', (e) => {
+  if (e.target === $('#pdfModal')) closePdfPreview();
+});
+// Close on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePdfPreview();
+});
+
+// ── PDF Download ──
+async function downloadPDF() {
+  if (!currentAuditId) {
+    try {
+      const res = await fetch('/api/history', { credentials: 'same-origin' });
+      const data = await res.json();
+      if (data.audits && data.audits.length) currentAuditId = data.audits[0].id;
+    } catch {}
+  }
+  if (currentAuditId) {
+    window.open(`/api/history/${currentAuditId}/pdf`, '_blank');
+  } else {
+    showToast('Run an audit first to download PDF', 'var(--yellow)', 'var(--yellow-bg)');
+  }
+}
+
+// ── Tabs ──
+$$('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+function switchTab(name) {
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+}
+
+function resetToInput() {
+  $('#resultsSection').style.display = 'none';
+  $('#auditInputSection').style.display = 'block';
+  $('#urlInput').value = '';
+  $('#urlInput').focus();
+}
+
+// ── Helpers ──
+function showAuditError(msg) { const el = $('#auditError'); el.textContent = msg; el.classList.add('visible'); }
+function hideAuditError() { $('#auditError').classList.remove('visible'); }
+
+function showToast(msg, color, bg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.style.background = bg || 'var(--green-bg)';
+  t.style.color = color || 'var(--green)';
+  t.style.border = `1px solid ${color || 'var(--green)'}`;
+  t.style.display = 'flex';
+  setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) { return escHtml(s); }

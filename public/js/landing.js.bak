@@ -1,0 +1,104 @@
+/* SiteScope — Landing Page Logic */
+
+// Check if already logged in
+(async () => {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (res.ok) { window.location.href = '/dashboard.html'; }
+  } catch {}
+})();
+
+function showForm(name) {
+  document.getElementById('loginForm').style.display = name === 'login' ? 'block' : 'none';
+  document.getElementById('signupForm').style.display = name === 'signup' ? 'block' : 'none';
+  document.getElementById('forgotForm').style.display = name === 'forgot' ? 'block' : 'none';
+}
+
+function showError(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('visible');
+  setTimeout(() => el.classList.remove('visible'), 5000);
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (loading) btn.classList.add('loading');
+  else btn.classList.remove('loading');
+  btn.disabled = loading;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  setLoading('loginBtn', true);
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+      credentials: 'same-origin'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    showError('loginError', err.message);
+  } finally {
+    setLoading('loginBtn', false);
+  }
+}
+
+async function handleSignup(e) {
+  e.preventDefault();
+  const name = document.getElementById('signupName').value;
+  const email = document.getElementById('signupEmail').value;
+  const password = document.getElementById('signupPassword').value;
+  setLoading('signupBtn', true);
+
+  try {
+    const res = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password }),
+      credentials: 'same-origin'
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    window.location.href = '/dashboard.html';
+  } catch (err) {
+    showError('signupError', err.message);
+  } finally {
+    setLoading('signupBtn', false);
+  }
+}
+
+async function handleForgot(e) {
+  e.preventDefault();
+  const email = document.getElementById('forgotEmail').value;
+  const btn = e.target.querySelector('button');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  try {
+    const res = await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await res.json();
+    const el = document.getElementById('forgotSuccess');
+    if (data.resetUrl) {
+      el.innerHTML = '✅ Reset link generated!<br><a href="' + data.resetUrl + '" style="color:#00d4aa;word-break:break-all;display:block;margin-top:8px;font-weight:600">' + data.resetUrl + '</a>';
+      el.classList.add('visible');
+    } else {
+      el.textContent = data.message || 'If an account exists, a reset link has been sent.';
+      el.classList.add('visible');
+    }
+  } catch (err) {
+    showError('loginError', 'Something went wrong. Try again.');
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}

@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiteScope — AI-Powered Website Audit & Marketing Readiness Platform</title>
+  <meta name="description" content="Comprehensive website audits for SEO, Performance, Security, Accessibility, and Marketing Readiness. Get actionable insights with business-friendly reports.">
+  <meta property="og:title" content="SiteScope — Website Audit & Marketing Readiness">
+  <meta property="og:description" content="AI-powered website audits with marketing intelligence. Score your site's health, SEO, performance, security, and marketing readiness.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://audit.24.jugaar.ai/">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+  <link rel="stylesheet" href="css/landing.css?v=4.0">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- PUBLIC MARKETING LANDING PAGE          -->
+  <!-- ═══════════════════════════════════════ -->
+  <div id="marketingPage">
+
+    <!-- ─── NAVIGATION ─── -->
+    <nav class="mkt-nav">
+      <div class="mkt-nav-inner">
+        <a href="/" class="mkt-nav-brand">
+          <span class="mkt-nav-icon">🔎</span>
+          <span class="mkt-nav-text">SiteScope</span>
+        </a>
+        <div class="mkt-nav-links" id="mktNavLinks">
+          <a href="#features">Features</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#marketing-audit">Marketing Audit</a>
+          <a href="#compare">Compare</a>
+          <a href="#faq">FAQ</a>
+          <a href="/dashboard.html" class="mkt-nav-cta" onclick="goToDashboard(event)">Launch App →</a>
+        </div>
+        <button class="mkt-hamburger" id="mktHamburger" aria-label="Menu">☰</button>
+      </div>
+    </nav>
+
+    <!-- ─── HERO SECTION ─── -->
+    <section class="mkt-hero">
+      <div class="mkt-hero-bg">
+        <div class="mkt-hero-shape mkt-hero-shape-1"></div>
+        <div class="mkt-hero-shape mkt-hero-shape-2"></div>
+        <div class="mkt-hero-shape mkt-hero-shape-3"></div>
+      </div>
+      <div class="mkt-hero-content">
+        <div class="mkt-hero-badge">🚀 AI-Powered Audit Platform</div>
+        <h1 class="mkt-hero-title">
+          Know Exactly What's<br>
+          <span class="mkt-hero-highlight">Holding Your Website Back</span>
+        </h1>
+        <p class="mkt-hero-subtitle">
+          One scan reveals everything — SEO issues, performance bottlenecks, security gaps,
+          accessibility problems, and marketing blind spots. Get a report that makes sense
+          to your whole team, not just your developers.
+        </p>
+        <div class="mkt-hero-actions">
+          <a href="/dashboard.html" class="mkt-btn-primary mkt-btn-lg" onclick="goToDashboard(event)">
+            🔍 Audit Your Website — Free
+          </a>
+          <a href="#how-it-works" class="mkt-btn-secondary mkt-btn-lg">
+            See How It Works →
+          </a>
+        </div>
+        <div class="mkt-hero-trust">
+          <span>✓ No credit card required</span>
+          <span>✓ Instant results</span>
+          <span>✓ Business-friendly reports</span>
+        </div>
+        <div class="mkt-hero-score-preview">
+          <div class="mkt-preview-card">
+            <div class="mkt-preview-label">Sample Report</div>
+            <div class="mkt-preview-score mkt-score-green">87</div>
+            <div class="mkt-preview-grade">Grade B</div>
+          </div>
+          <div class="mkt-preview-card">
+            <div class="mkt-preview-label">SEO</div>
+            <div class="mkt-preview-score mkt-score-teal">92</div>
+            <div class="mkt-preview-grade">Grade A</div>
+          </div>
+          <div class="mkt-preview-card">
+            <div class="mkt-preview-label">Performance</div>
+            <div class="mkt-preview-score mkt-score-yellow">64</div>
+            <div class="mkt-preview-grade">Grade D</div>
+          </div>
+          <div class="mkt-preview-card">
+            <div class="mkt-preview-label">Marketing</div>
+            <div class="mkt-preview-score mkt-score-orange">58</div>
+            <div class="mkt-preview-grade">Grade D</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FEATURES SECTION ─── -->
+    <section class="mkt-section" id="features">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">Features</span>
+          <h2 class="mkt-section-title">Everything You Need to<br><span class="mkt-hero-highlight">Optimize Your Website</span></h2>
+          <p class="mkt-section-subtitle">Six powerful audit modules in one comprehensive report. No jargon — just clear, actionable insights.</p>
+        </div>
+        <div class="mkt-features-grid">
+          <div class="mkt-feature-card">
+            <div class="mkt-feature-icon">🔍</div>
+            <h3>SEO Analysis</h3>
+            <p>Meta tags, heading hierarchy, structured data, canonical URLs, internal linking, and keyword optimization — all in one view.</p>
+            <ul class="mkt-feature-list">
+              <li>Meta title & description audit</li>
+              <li>Structured data validation</li>
+              <li>Internal/external link analysis</li>
+              <li>Content quality scoring</li>
+            </ul>
+          </div>
+          <div class="mkt-feature-card">
+            <div class="mkt-feature-icon">⚡</div>
+            <h3>Performance Metrics</h3>
+            <p>Real browser measurements including Core Web Vitals, load times, resource analysis, and optimization opportunities.</p>
+            <ul class="mkt-feature-list">
+              <li>FCP, LCP, CLS, TTI measurements</li>
+              <li>Resource size breakdown</li>
+              <li>Compression & caching analysis</li>
+              <li>Image optimization detection</li>
+            </ul>
+          </div>
+          <div class="mkt-feature-card">
+            <div class="mkt-feature-icon">🛡️</div>
+            <h3>Security Scan</h3>
+            <p>Security headers, HTTPS status, cookie security, mixed content detection, and vulnerability assessment.</p>
+            <ul class="mkt-feature-list">
+              <li>Security headers audit (HSTS, CSP, etc.)</li>
+              <li>SSL/TLS configuration check</li>
+              <li>Mixed content detection</li>
+              <li>Cookie security validation</li>
+            </ul>
+          </div>
+          <div class="mkt-feature-card">
+            <div class="mkt-feature-icon">♿</div>
+            <h3>Accessibility Check</h3>
+            <p>WCAG compliance testing, ARIA validation, color contrast, form labels, keyboard navigation, and screen reader compatibility.</p>
+            <ul class="mkt-feature-list">
+              <li>WCAG 2.1 compliance scoring</li>
+              <li>ARIA role validation</li>
+              <li>Color contrast analysis</li>
+              <li>Keyboard navigation testing</li>
+            </ul>
+          </div>
+          <div class="mkt-feature-card mkt-feature-highlight">
+            <div class="mkt-feature-icon">📈</div>
+            <h3>Marketing Readiness Audit</h3>
+            <p><strong>Unique to SiteScope</strong> — Evaluate your website's ability to convert visitors into customers. Check headlines, CTAs, trust signals, and lead generation.</p>
+            <ul class="mkt-feature-list">
+              <li>Headline clarity & messaging analysis</li>
+              <li>CTA visibility & effectiveness</li>
+              <li>Trust signals & social proof check</li>
+              <li>Landing page conversion quality</li>
+            </ul>
+          </div>
+          <div class="mkt-feature-card">
+            <div class="mkt-feature-icon">📊</div>
+            <h3>Business-Friendly Reports</h3>
+            <p>Reports written in plain English, not developer jargon. Every issue includes business impact and recommended fixes with priority levels.</p>
+            <ul class="mkt-feature-list">
+              <li>Issue explanations in business language</li>
+              <li>Business impact assessment</li>
+              <li>Prioritized fix recommendations</li>
+              <li>Downloadable PDF reports</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SAMPLE REPORT PREVIEW ─── -->
+    <section class="mkt-section mkt-section-dark" id="sample-report">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">Report Preview</span>
+          <h2 class="mkt-section-title">Reports That<br><span class="mkt-hero-highlight">Actually Help</span></h2>
+          <p class="mkt-section-subtitle">No more confusing technical jargon. Every finding comes with a business impact explanation and actionable fix.</p>
+        </div>
+        <div class="mkt-report-preview">
+          <div class="mkt-report-card mkt-report-sample">
+            <div class="mkt-report-header-bar">
+              <span class="mkt-report-dot mkt-report-dot-red"></span>
+              <span class="mkt-report-dot mkt-report-dot-yellow"></span>
+              <span class="mkt-report-dot mkt-report-dot-green"></span>
+              <span class="mkt-report-url">audit.24.jugaar.ai/dashboard.html</span>
+            </div>
+            <div class="mkt-report-body">
+              <div class="mkt-report-scores-row">
+                <div class="mkt-report-score-box">
+                  <div class="mkt-report-score-num mkt-score-green">87</div>
+                  <div class="mkt-report-score-label">Overall</div>
+                </div>
+                <div class="mkt-report-score-box">
+                  <div class="mkt-report-score-num mkt-score-teal">92</div>
+                  <div class="mkt-report-score-label">SEO</div>
+                </div>
+                <div class="mkt-report-score-box">
+                  <div class="mkt-report-score-num mkt-score-yellow">64</div>
+                  <div class="mkt-report-score-label">Perf</div>
+                </div>
+                <div class="mkt-report-score-box">
+                  <div class="mkt-report-score-num mkt-score-green">88</div>
+                  <div class="mkt-report-score-label">Security</div>
+                </div>
+                <div class="mkt-report-score-box">
+                  <div class="mkt-report-score-num mkt-score-red">45</div>
+                  <div class="mkt-report-score-label">Marketing</div>
+                </div>
+              </div>
+              <div class="mkt-report-issue-sample">
+                <div class="mkt-report-issue-sev">⚠️ WARNING</div>
+                <div class="mkt-report-issue-title">Missing Meta Description</div>
+                <div class="mkt-report-issue-impact">Business Impact: Without a compelling meta description, search engines will auto-generate one for you — usually poorly. This reduces click-through rates from Google by 5-15%.</div>
+                <div class="mkt-report-issue-fix">Fix: Add a 150-160 character meta description that includes your primary keyword and a call to action.</div>
+                <div class="mkt-report-issue-priority">Priority: High</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── HOW IT WORKS ─── -->
+    <section class="mkt-section" id="how-it-works">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">How It Works</span>
+          <h2 class="mkt-section-title">Three Steps to a<br><span class="mkt-hero-highlight">Better Website</span></h2>
+          <p class="mkt-section-subtitle">No technical knowledge required. Enter your URL and get a comprehensive audit in seconds.</p>
+        </div>
+        <div class="mkt-steps-grid">
+          <div class="mkt-step-card">
+            <div class="mkt-step-num">1</div>
+            <div class="mkt-step-icon">🔗</div>
+            <h3>Enter Your URL</h3>
+            <p>Just type your website address. No configuration, no setup wizard, no complicated options.</p>
+          </div>
+          <div class="mkt-step-arrow">→</div>
+          <div class="mkt-step-card">
+            <div class="mkt-step-num">2</div>
+            <div class="mkt-step-icon">🤖</div>
+            <h3>AI Analyzes Everything</h3>
+            <p>Our engine scans 50+ factors across SEO, performance, security, accessibility, and marketing readiness in real-time.</p>
+          </div>
+          <div class="mkt-step-arrow">→</div>
+          <div class="mkt-step-card">
+            <div class="mkt-step-num">3</div>
+            <div class="mkt-step-icon">📋</div>
+            <h3>Get Your Report</h3>
+            <p>Receive a comprehensive report with scores, issues explained in plain English, business impact, and prioritized fixes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── BENEFITS SECTION ─── -->
+    <section class="mkt-section mkt-section-dark" id="benefits">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">Benefits</span>
+          <h2 class="mkt-section-title">Why Teams Choose<br><span class="mkt-hero-highlight">SiteScope</span></h2>
+        </div>
+        <div class="mkt-benefits-grid">
+          <div class="mkt-benefit-card">
+            <div class="mkt-benefit-icon">💰</div>
+            <h3>Save Developer Time</h3>
+            <p>Reports written for everyone — not just developers. Marketing, sales, and leadership can all understand and act on findings.</p>
+          </div>
+          <div class="mkt-benefit-card">
+            <div class="mkt-benefit-icon">🎯</div>
+            <h3>Marketing Intelligence</h3>
+            <p>The only audit tool that evaluates your marketing readiness — headline clarity, CTA effectiveness, trust signals, and conversion quality.</p>
+          </div>
+          <div class="mkt-benefit-card">
+            <div class="mkt-benefit-icon">⚡</div>
+            <h3>Instant Results</h3>
+            <p>No waiting for batch processing. Get your full audit report in seconds with real browser measurements, not estimates.</p>
+          </div>
+          <div class="mkt-benefit-card">
+            <div class="mkt-benefit-icon">📊</div>
+            <h3>PDF Reports</h3>
+            <p>Download professional PDF reports to share with clients, stakeholders, or your team. Perfect for agency workflows.</p>
+          </div>
+          <div class="mkt-benefit-card">
+            <div class="mkt-benefit-icon">🔄</div>
+            <h3>Audit History</h3>
+            <p>Track improvements over time. Re-audit after fixes to measure the impact of your changes.</p>
+          </div>
+          <div class="mkt-benefit-card">
+            <div class="mkt-benefit-icon">🎯</div>
+            <h3>Priority-Based Fixes</h3>
+            <p>Not all issues are equal. SiteScope tells you exactly what to fix first based on business impact, not just technical severity.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── MARKETING READINESS EXPLAINER ─── -->
+    <section class="mkt-section" id="marketing-audit">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">Unique Feature</span>
+          <h2 class="mkt-section-title">Marketing Readiness<br><span class="mkt-hero-highlight">Audit</span></h2>
+          <p class="mkt-section-subtitle">Most audit tools only check technical health. We also evaluate whether your website is ready to convert visitors into customers.</p>
+        </div>
+        <div class="mkt-mr-grid">
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">📰</div>
+            <h3>Headline Clarity</h3>
+            <p>Is your main headline immediately clear about what you offer? We analyze messaging strength and clarity.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">🔘</div>
+            <h3>CTA Visibility</h3>
+            <p>Are your call-to-action buttons visible, compelling, and placed where visitors expect them? We check placement, contrast, and copy.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">📞</div>
+            <h3>Contact Info Visibility</h3>
+            <p>Can visitors easily find how to reach you? Missing or buried contact info kills trust and conversions.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">🛡️</div>
+            <h3>Trust Signals</h3>
+            <p>Do you display testimonials, reviews, certifications, or client logos? Trust signals reduce buyer hesitation.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">⭐</div>
+            <h3>Reviews & Testimonials</h3>
+            <p>Social proof is crucial. We check for presence, placement, and quality of customer reviews and testimonials.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">📱</div>
+            <h3>Social Preview</h3>
+            <p>When someone shares your URL on social media, does it look good? We check Open Graph tags and Twitter Cards.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">📱</div>
+            <h3>Mobile Friendliness</h3>
+            <p>Over 60% of web traffic is mobile. We verify responsive design, touch targets, and mobile UX quality.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">🎯</div>
+            <h3>Lead Generation</h3>
+            <p>Are there clear paths for visitors to become leads? We check for forms, email capture, and conversion funnels.</p>
+          </div>
+          <div class="mkt-mr-card">
+            <div class="mkt-mr-icon">📈</div>
+            <h3>Conversion Quality</h3>
+            <p>Does your landing page effectively guide visitors toward action? We evaluate layout, flow, and persuasive elements.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── COMPARISON SECTION ─── -->
+    <section class="mkt-section mkt-section-dark" id="compare">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">Built Beyond Audits</span>
+          <h2 class="mkt-section-title">A Smarter Way to<br><span class="mkt-hero-highlight">Review Websites</span></h2>
+          <p class="mkt-section-subtitle mkt-compare-subtitle">
+            Teams often use tools like <strong>Lighthouse</strong>, <strong>GTmetrix</strong>, <strong>SEMrush</strong>, <strong>Ahrefs</strong>, and <strong>Screaming Frog</strong> for website analysis.<br>
+            SiteScope brings the most useful audit areas into one simpler workflow by combining technical checks, marketing readiness, business-friendly insights, and PDF reporting.
+          </p>
+        </div>
+
+        <div class="mkt-compare-cards">
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-card-header">Capability</div>
+            <div class="mkt-compare-card-header">Common audit tools</div>
+            <div class="mkt-compare-card-header mkt-compare-highlight">SiteScope</div>
+          </div>
+
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">🔍</span>
+              <span>SEO and technical checks</span>
+            </div>
+            <div class="mkt-compare-common">Often split across multiple tools</div>
+            <div class="mkt-compare-us">All in one place</div>
+          </div>
+
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">⚡</span>
+              <span>Performance insights</span>
+            </div>
+            <div class="mkt-compare-common">Available, but separate from audits</div>
+            <div class="mkt-compare-us">Included in the same report</div>
+          </div>
+
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">🛡️</span>
+              <span>Security and accessibility review</span>
+            </div>
+            <div class="mkt-compare-common">Not always covered together</div>
+            <div class="mkt-compare-us">Both checked in every scan</div>
+          </div>
+
+          <div class="mkt-compare-card mkt-compare-row-accent">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">📈</span>
+              <span>Marketing readiness</span>
+            </div>
+            <div class="mkt-compare-common">Not typically included</div>
+            <div class="mkt-compare-us">Built-in, unique to SiteScope</div>
+          </div>
+
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">💡</span>
+              <span>Business impact explanation</span>
+            </div>
+            <div class="mkt-compare-common">Technical output, developer-focused</div>
+            <div class="mkt-compare-us">Plain English for every issue</div>
+          </div>
+
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">📄</span>
+              <span>Client-friendly PDF report</span>
+            </div>
+            <div class="mkt-compare-common">Sometimes available, often basic</div>
+            <div class="mkt-compare-us">Professional reports, always included</div>
+          </div>
+
+          <div class="mkt-compare-card">
+            <div class="mkt-compare-capability">
+              <span class="mkt-compare-cap-icon">🎯</span>
+              <span>Priority-based fix suggestions</span>
+            </div>
+            <div class="mkt-compare-common">Varies by tool</div>
+            <div class="mkt-compare-us">Ranked by business impact</div>
+          </div>
+        </div>
+
+        <p class="mkt-compare-footer-note">
+          No tool is perfect for everything. SiteScope is designed to give teams a single, actionable view of their website — without switching between five different platforms.
+        </p>
+      </div>
+    </section>
+
+    <!-- ─── FAQ SECTION ─── -->
+    <section class="mkt-section" id="faq">
+      <div class="mkt-container">
+        <div class="mkt-section-header">
+          <span class="mkt-section-badge">FAQ</span>
+          <h2 class="mkt-section-title">Frequently Asked<br><span class="mkt-hero-highlight">Questions</span></h2>
+        </div>
+        <div class="mkt-faq-grid">
+          <div class="mkt-faq-item">
+            <button class="mkt-faq-question" onclick="this.parentElement.classList.toggle('open')">
+              <span>What does SiteScope check?</span>
+              <span class="mkt-faq-toggle">+</span>
+            </button>
+            <div class="mkt-faq-answer">
+              <p>SiteScope analyzes your website across 6 dimensions: SEO health, page performance, security headers, accessibility compliance, and marketing readiness. Each area includes detailed checks with business-friendly explanations and recommended fixes.</p>
+            </div>
+          </div>
+          <div class="mkt-faq-item">
+            <button class="mkt-faq-question" onclick="this.parentElement.classList.toggle('open')">
+              <span>What is a Marketing Readiness Audit?</span>
+              <span class="mkt-faq-toggle">+</span>
+            </button>
+            <div class="mkt-faq-answer">
+              <p>Unlike traditional audits that only check technical factors, our Marketing Readiness Audit evaluates whether your website is positioned to convert visitors into customers. It checks headline clarity, CTA visibility, trust signals, social proof, mobile-friendliness, lead generation capability, and overall conversion quality.</p>
+            </div>
+          </div>
+          <div class="mkt-faq-item">
+            <button class="mkt-faq-question" onclick="this.parentElement.classList.toggle('open')">
+              <span>Is SiteScope really free?</span>
+              <span class="mkt-faq-toggle">+</span>
+            </button>
+            <div class="mkt-faq-answer">
+              <p>Yes! SiteScope is completely free to use. Run unlimited audits, view detailed reports, and download PDFs at no cost. Create a free account to save your audit history and track improvements over time.</p>
+            </div>
+          </div>
+          <div class="mkt-faq-item">
+            <button class="mkt-faq-question" onclick="this.parentElement.classList.toggle('open')">
+              <span>How is this different from Google Lighthouse?</span>
+              <span class="mkt-faq-toggle">+</span>
+            </button>
+            <div class="mkt-faq-answer">
+              <p>Google Lighthouse is a great technical tool, but it's designed for developers. SiteScope adds security scanning, marketing readiness analysis, and most importantly — business-friendly reports that explain why each issue matters and how to fix it in plain English. No Chrome DevTools knowledge required.</p>
+            </div>
+          </div>
+          <div class="mkt-faq-item">
+            <button class="mkt-faq-question" onclick="this.parentElement.classList.toggle('open')">
+              <span>Can I download reports as PDF?</span>
+              <span class="mkt-faq-toggle">+</span>
+            </button>
+            <div class="mkt-faq-answer">
+              <p>Absolutely! Every audit comes with a downloadable PDF report. It includes all scores, detailed findings with business impact explanations, and prioritized recommendations. Perfect for sharing with clients or your team.</p>
+            </div>
+          </div>
+          <div class="mkt-faq-item">
+            <button class="mkt-faq-question" onclick="this.parentElement.classList.toggle('open')">
+              <span>Do I need technical knowledge to use it?</span>
+              <span class="mkt-faq-toggle">+</span>
+            </button>
+            <div class="mkt-faq-answer">
+              <p>Not at all! Just enter your website URL and click Analyze. All reports are written in plain business language — no developer jargon. Marketing managers, business owners, and non-technical team members can all understand and act on the findings.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FINAL CTA ─── -->
+    <section class="mkt-section mkt-cta-section">
+      <div class="mkt-container">
+        <div class="mkt-cta-content">
+          <h2 class="mkt-cta-title">Ready to Find Out What's<br><span class="mkt-hero-highlight">Holding Your Website Back?</span></h2>
+          <p class="mkt-cta-subtitle">Get a comprehensive audit covering SEO, performance, security, accessibility, and marketing readiness — all in one report.</p>
+          <a href="/dashboard.html" class="mkt-btn-primary mkt-btn-xl" onclick="goToDashboard(event)">
+            🔍 Start Your Free Audit Now
+          </a>
+          <p class="mkt-cta-note">No credit card required · Instant results · Free forever</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── FOOTER ─── -->
+    <footer class="mkt-footer">
+      <div class="mkt-footer-inner">
+        <div class="mkt-footer-brand">
+          <span class="mkt-nav-icon">🔎</span>
+          <span class="mkt-nav-text">SiteScope</span>
+        </div>
+        <p class="mkt-footer-text">AI-powered website audits for SEO, Performance, Security, Accessibility, and Marketing Readiness.</p>
+        <div class="mkt-footer-links">
+          <a href="/dashboard.html" onclick="goToDashboard(event)">Launch App</a>
+          <a href="#features">Features</a>
+          <a href="#marketing-audit">Marketing Audit</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <p class="mkt-footer-copy">© 2026 SiteScope. Built with ❤️ by Jugaar AI.</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ═══════════════════════════════════════ -->
+  <!-- LOGIN/SIGNUP AUTH PANEL (HIDDEN)       -->
+  <!-- ═══════════════════════════════════════ -->
+  <div id="authPage" style="display:none">
+    <div class="landing">
+      <div class="landing-left">
+        <div class="landing-bg-shapes">
+          <div class="shape shape-1"></div>
+          <div class="shape shape-2"></div>
+          <div class="shape shape-3"></div>
+        </div>
+        <div class="landing-left-content">
+          <div class="brand">
+            <div class="brand-icon">🔎</div>
+            <span class="brand-name">SiteScope</span>
+          </div>
+          <h1>AI-powered<br>website audits</h1>
+          <p class="tagline">SEO • Performance • Security • Accessibility • Marketing</p>
+          <p class="description">Deep analysis of your website with actionable insights and professional reports. Catch issues before your users do.</p>
+          <div class="features">
+            <div class="feature-card"><div class="feature-icon">🔍</div><div class="feature-text"><h3>SEO Analysis</h3><p>Meta tags, headings, structured data, and more</p></div></div>
+            <div class="feature-card"><div class="feature-icon">⚡</div><div class="feature-text"><h3>Performance Metrics</h3><p>Load times, FCP, LCP, CLS with real browser data</p></div></div>
+            <div class="feature-card"><div class="feature-icon">📈</div><div class="feature-text"><h3>Marketing Readiness</h3><p>CTA visibility, trust signals, conversion quality</p></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="landing-right">
+        <div class="auth-container">
+          <!-- Login -->
+          <div class="auth-form" id="loginForm">
+            <h2>Welcome back</h2>
+            <p class="auth-subtitle">Sign in to your account</p>
+            <div class="error-msg" id="loginError"></div>
+            <form onsubmit="handleLogin(event)">
+              <div class="form-group"><label for="loginEmail">Email</label><input type="email" id="loginEmail" placeholder="you@example.com" required autocomplete="email"></div>
+              <div class="form-group"><label for="loginPassword">Password</label><input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password"></div>
+              <button type="submit" class="btn-primary" id="loginBtn"><span class="btn-label">Sign In</span><span class="btn-spinner"></span></button>
+            </form>
+            <div class="auth-links"><a href="#" onclick="showForm('forgot');return false">Forgot password?</a></div>
+            <div class="auth-switch">Don't have an account? <a href="#" onclick="showForm('signup');return false">Create one</a></div>
+          </div>
+          <!-- Signup -->
+          <div class="auth-form" id="signupForm" style="display:none">
+            <h2>Create account</h2>
+            <p class="auth-subtitle">Start auditing your websites</p>
+            <div class="error-msg" id="signupError"></div>
+            <form onsubmit="handleSignup(event)">
+              <div class="form-group"><label for="signupName">Name</label><input type="text" id="signupName" placeholder="Your name" autocomplete="name"></div>
+              <div class="form-group"><label for="signupEmail">Email</label><input type="email" id="signupEmail" placeholder="you@example.com" required autocomplete="email"></div>
+              <div class="form-group"><label for="signupPassword">Password</label><input type="password" id="signupPassword" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password"></div>
+              <button type="submit" class="btn-primary" id="signupBtn"><span class="btn-label">Create Account</span><span class="btn-spinner"></span></button>
+            </form>
+            <div class="auth-switch">Already have an account? <a href="#" onclick="showForm('login');return false">Sign in</a></div>
+          </div>
+          <!-- Forgot -->
+          <div class="auth-form" id="forgotForm" style="display:none">
+            <h2>Reset password</h2>
+            <p class="auth-subtitle">Enter your email to receive a reset link</p>
+            <div class="success-msg" id="forgotSuccess"></div>
+            <form onsubmit="handleForgot(event)">
+              <div class="form-group"><label for="forgotEmail">Email</label><input type="email" id="forgotEmail" placeholder="you@example.com" required></div>
+              <button type="submit" class="btn-primary"><span class="btn-label">Send Reset Link</span><span class="btn-spinner"></span></button>
+            </form>
+            <div class="auth-switch"><a href="#" onclick="showForm('login');return false">← Back to sign in</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/landing.js?v=4.0"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id          Int       @id @default(autoincrement())
+  email       String    @unique
+  password    String
+  name        String?
+  verified    Boolean   @default(false)
+  verifyToken String?
+  resetToken  String?
+  createdAt   DateTime  @default(now())
+  audits      Audit[]
+}
+
+model Audit {
+  id                  Int      @id @default(autoincrement())
+  url                 String
+  overallScore        Int
+  seoScore            Int
+  speedScore          Int
+  securityScore       Int
+  accessibilityScore  Int
+  marketingScore     Int      @default(0)
+  results             String
+  userId              Int
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt           DateTime @default(now())
+}
